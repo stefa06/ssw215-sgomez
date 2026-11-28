@@ -1,0 +1,7 @@
+flask
+flask
+Flask-SQLAlchemy
+openai==3.49.0
+python-dotenv
+requests
+git add app.py github_service.py ai_service.py templates/index.html requirements.txt

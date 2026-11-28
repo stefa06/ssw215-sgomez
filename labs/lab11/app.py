@@ -149,7 +149,6 @@ def init_seed_data():
 with app.app_context():
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
     ensure_schema()
-    init_seed_data()
 
 
 @app.get("/")

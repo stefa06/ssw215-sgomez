@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
-README_CHARACTER_LIMIT = 400000
+README_CHARACTER_LIMIT = 4000
 
 
 class RepositoryNotFoundError(Exception):

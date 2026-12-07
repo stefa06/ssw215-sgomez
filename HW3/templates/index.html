@@ -1,0 +1,214 @@
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Stefania Gomez | Portfolio</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  </head>
+
+  <body>
+    <!-- Navigation -->
+    <nav class="site-nav" aria-label="Main navigation">
+      <a class="site-nav__brand" href="#top">Stefania Gomez</a>
+
+      <div class="site-nav__links">
+        <a href="#top">Home</a>
+        <a href="#projects">Projects</a>
+        <a href="#about">About</a>
+        <a href="https://github.com/stefaniagomez"
+           target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </nav>
+
+    <!-- Welcome Section -->
+    <header id="top" class="hero">
+      <div class="hero__content">
+        <p class="hero__eyebrow">SOFTWARE ENGINEERING STUDENT</p>
+
+        <h1>Hello, I'm Stefania Gomez.</h1>
+
+        <p class="subtitle">Turning ideas into reality.</p>
+
+        <p class="bio">
+          Welcome to my personal portfolio! I'm passionate about technology,
+          creativity, and building meaningful projects.
+        </p>
+
+       <div class="hero__actions">
+        <a class="button" href="#projects">Explore My Projects</a>
+        <a class="button" href="#about">Get to Know Me</a>
+        <a class="button"
+         href="mailto:sgomez@stevens.edu?subject=Portfolio%20Inquiry">
+         Contact Me
+        </a>
+      </div>
+      </div>
+
+      <img
+        class="avatar"
+        src="{{ url_for('static', filename='assets/avatar.jpg') }}"
+        width="240"
+        height="240"
+        alt="Portfolio profile picture"
+      >
+    </header>
+
+    <main>
+      <!-- About Me -->
+      <section id="about" class="about" aria-labelledby="about-title">
+        <p class="section-eyebrow">A LITTLE ABOUT ME</p>
+        <h2 id="about-title">Beyond the Code</h2>
+
+        <p>
+          I'm a Software Engineering student with a passion for technology
+          and creativity. I was born in Spain to Colombian parents, and I
+          have been dancing professionally since I was five years old.
+        </p>
+
+        <p>
+          Growing up with different cultural influences and developing my
+          passion for dance have shaped who I am, teaching me creativity,
+          discipline, and dedication. I bring those same qualities into my
+          journey as a software engineering student.
+        </p>
+      </section>
+
+      <!-- Skills -->
+      <section id="skills" class="skills" aria-labelledby="skills-title">
+        <p class="section-eyebrow">MY TECHNICAL JOURNEY</p>
+        <h2 id="skills-title">Technologies I'm Exploring</h2>
+
+        <div class="skills-list">
+          <span>Python</span>
+          <span>Java</span>
+          <span>C++</span>
+          <span>JavaScript</span>
+          <span>HTML &amp; CSS</span>
+        </div>
+      </section>
+
+      <!-- Projects -->
+      <section id="projects" class="projects"
+               aria-labelledby="projects-title">
+        <p class="section-eyebrow">WHAT I'M WORKING TOWARD</p>
+        <h2 id="projects-title">Selected Projects</h2>
+
+        <p class="projects-intro">
+          Explore the projects I'm building and the ideas I'm preparing
+          to bring to life as I continue developing my software engineering skills.
+        </p>
+
+        <p class="saved-count" aria-live="polite">
+          No projects saved.
+        </p>
+
+        <!-- Project Search -->
+        <div class="project-filter">
+          <label for="filter-input">Find a project:</label>
+          <input id="filter-input" type="search" autocomplete="off">
+          <label for="category-filter">Category:</label>
+          <select id="category-filter">
+            <option value="">All categories</option>
+          </select>
+          <label for="status-filter">Status:</label>
+          <select id="status-filter">
+            <option value="">All statuses</option>
+            <option>Planned</option>
+            <option>In Progress</option>
+            <option>Completed</option>
+          </select>
+          <button class="clear-search" type="button" disabled>
+            Clear filters
+          </button>
+        </div>
+
+        <!-- Add Project Form -->
+        <div class="project-form-section">
+          <h3 id="project-form-title">Add a Project</h3>
+
+          <form class="project-create" id="project-form">
+            <label for="new-title">Project title</label>
+            <input id="new-title" name="title"
+                   type="text" maxlength="120" required>
+
+            <label for="new-description">Description</label>
+            <textarea id="new-description" name="description"
+                      maxlength="255" required></textarea>
+
+            <label for="new-technologies">Technologies</label>
+            <input id="new-technologies" name="technologies"
+                   type="text" maxlength="255" required>
+
+            <label for="new-category">Category</label>
+            <input id="new-category" name="category"
+                   type="text" maxlength="80" required>
+
+            <label for="new-github-url">GitHub URL</label>
+            <input
+              id="new-github-url"
+              name="github_url"
+              type="url"
+              maxlength="255"
+              placeholder="https://github.com/username/project"
+            >
+
+            <label for="new-status">Status</label>
+            <select id="new-status" name="status" required>
+              <option>Planned</option>
+              <option>In Progress</option>
+              <option>Completed</option>
+            </select>
+
+            <div class="project-form-actions">
+              <button class="button" type="submit">Add Project</button>
+              <button class="button secondary-button" id="cancel-edit"
+                      type="button" hidden>Cancel edit</button>
+            </div>
+          </form>
+        </div>
+
+        <p class="project-status" aria-live="polite"></p>
+
+        <p class="filter-message" id="project-count" aria-live="polite">
+          Loading projects...
+        </p>
+
+        <!-- Project cards are loaded from the database -->
+        <div class="project-cards"></div>
+      </section>
+
+      <!-- AI Assistant -->
+      <section id="ai-assistant" class="ai-assistant"
+               aria-labelledby="ai-title">
+        <p class="section-eyebrow">A LITTLE HELP FROM AI</p>
+        <h2 id="ai-title">AI Project Assistant</h2>
+
+        <p>
+          Have a project idea? The AI Project Assistant will help turn
+          your ideas into organized project descriptions and suggest
+          technologies to get started.
+        </p>
+
+        <form class="ai-form" id="ai-form">
+          <label for="ai-idea">Describe your project idea</label>
+          <textarea id="ai-idea" name="idea" maxlength="1000" required></textarea>
+          <button class="button" type="submit" id="ai-generate">
+            Generate project details
+          </button>
+        </form>
+        <p class="ai-status" id="ai-status" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <p>Designed and built by Stefania Gomez.</p>
+
+      <a href="https://github.com/stefaniagomez"
+         target="_blank" rel="noopener">GitHub</a>
+    </footer>
+  </body>
+</html>

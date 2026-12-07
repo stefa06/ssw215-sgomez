@@ -1,22 +1,27 @@
-
 [
   {
     "title": "StudySpace – Student Planner",
     "description": "A student planner designed to help organize assignments, manage deadlines, and keep track of academic responsibilities.",
     "technologies": "Python, Flask, SQLite, JavaScript",
-    "github_url": ""
+    "category": "Education",
+    "github_url": "",
+    "status": "Planned"
   },
   {
     "title": "DreamQuest – Adventure Video Game",
     "description": "A 2D adventure game where players explore different environments, complete quests, collect items, and unlock new levels.",
     "technologies": "Python, Pygame",
-    "github_url": ""
+    "category": "Game Development",
+    "github_url": "",
+    "status": "Planned"
   },
   {
     "title": "DailyBloom – Productivity Mobile App",
     "description": "A productivity app that helps users organize daily tasks, build routines, and track personal goals.",
     "technologies": "Java, Android Studio",
-    "github_url": ""
+    "category": "Productivity",
+    "github_url": "",
+    "status": "Planned"
   }
 ]
 

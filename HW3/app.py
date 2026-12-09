@@ -46,7 +46,7 @@ class Project(db.Model):
     category = db.Column(db.String(80), nullable=False, default="")
     github_url = db.Column(db.String(255), nullable=False, default="")
     status = db.Column(db.String(30), nullable=False, default="Planned")
-    # Keep inserts compatible with the legacy NOT NULL column; never expose it.
+    source = db.Column(db.String(20), nullable=False, default="manual")
     _legacy_likes = db.Column("likes", db.Integer, nullable=False, default=0)
 
     author_id = db.Column(
@@ -66,6 +66,8 @@ class Project(db.Model):
             "status": self.status,
             "author_id": self.author_id,
             "author_name": self.author.name if self.author else None,
+            "source": self.source,
+            "status": self.status,
         }
 
 
@@ -110,6 +112,7 @@ def ensure_schema():
             "github_url": "VARCHAR(255) NOT NULL DEFAULT ''",
             "category": "VARCHAR(80) NOT NULL DEFAULT ''",
             "status": "VARCHAR(30) NOT NULL DEFAULT 'Planned'",
+            "source": "VARCHAR(20) NOT NULL DEFAULT 'manual'",
         }
 
         for column_name, column_type in new_columns.items():
@@ -219,10 +222,15 @@ def validate_project_data(data):
         "category": 80,
         "github_url": 255,
         "status": 30,
+        "source": 20,
     }
     project_data = {}
 
     for field_name, max_length in field_limits.items():
+        if field_name == "github_url" and field_name not in data:
+            continue
+        if field_name == "source" and field_name not in data:
+            continue
         value = data.get(field_name, "")
         if field_name == "github_url" and value is None:
             value = ""
@@ -240,8 +248,10 @@ def validate_project_data(data):
 
     if project_data["status"] not in {"Planned", "In Progress", "Completed"}:
         raise ValueError("Invalid project status.")
+    if "source" in project_data and project_data["source"] not in {"manual", "ai"}:
+        raise ValueError("source must be 'manual' or 'ai'.")
 
-    if project_data["github_url"]:
+    if project_data.get("github_url"):
         try:
             github_url = urlsplit(project_data["github_url"])
             valid_github_url = (
@@ -275,6 +285,8 @@ def create_project():
 
     try:
         project_data = validate_project_data(data)
+        project_data.setdefault("github_url", "")
+        project_data.setdefault("source", "manual")
     except ValueError as error:
         return jsonify(error=str(error)), 400
 

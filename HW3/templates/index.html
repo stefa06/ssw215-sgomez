@@ -89,119 +89,134 @@
           <span>HTML &amp; CSS</span>
         </div>
       </section>
-
+      
       <!-- Projects -->
-      <section id="projects" class="projects"
-               aria-labelledby="projects-title">
+       <section id="projects" class="projects" aria-labelledby="projects-title">
         <p class="section-eyebrow">WHAT I'M WORKING TOWARD</p>
         <h2 id="projects-title">Selected Projects</h2>
-
+        
         <p class="projects-intro">
-          Explore the projects I'm building and the ideas I'm preparing
-          to bring to life as I continue developing my software engineering skills.
-        </p>
+    Explore the projects I'm building and the ideas I'm preparing
+    to bring to life as I continue developing my software engineering skills.
+  </p>
 
-        <p class="saved-count" aria-live="polite">
-          No projects saved.
-        </p>
+  <p class="saved-count" aria-live="polite">No projects saved.</p>
 
-        <!-- Project Search -->
-        <div class="project-filter">
-          <label for="filter-input">Find a project:</label>
-          <input id="filter-input" type="search" autocomplete="off">
-          <label for="category-filter">Category:</label>
-          <select id="category-filter">
-            <option value="">All categories</option>
-          </select>
-          <label for="status-filter">Status:</label>
-          <select id="status-filter">
-            <option value="">All statuses</option>
-            <option>Planned</option>
-            <option>In Progress</option>
-            <option>Completed</option>
-          </select>
-          <button class="clear-search" type="button" disabled>
-            Clear filters
-          </button>
+  <!-- Search and filters -->
+  <div class="project-filter">
+    <label for="filter-input">Find a project:</label>
+    <input id="filter-input" type="search" autocomplete="off">
+
+    <label for="category-filter">Category:</label>
+    <select id="category-filter">
+      <option value="">All categories</option>
+    </select>
+
+    <label for="status-filter">Status:</label>
+    <select id="status-filter">
+      <option value="">All statuses</option>
+      <option>Planned</option>
+      <option>In Progress</option>
+      <option>Completed</option>
+    </select>
+
+    <button class="clear-search" type="button" disabled>
+      Clear filters
+    </button>
+  </div>
+
+  <!-- TOP ROW: Project form + AI Assistant -->
+  <div class="project-workspace">
+
+    <!-- Project creation form -->
+    <div class="project-form-section">
+      <h3 id="project-form-title">Add a Project</h3>
+
+      <form class="project-create" id="project-form">
+        <label for="new-title">Project title</label>
+        <input id="new-title" name="title"
+               type="text" maxlength="120" required>
+
+        <label for="new-description">Description</label>
+        <textarea id="new-description" name="description"
+                  maxlength="255" required></textarea>
+
+        <label for="new-technologies">Technologies</label>
+        <input id="new-technologies" name="technologies"
+               type="text" maxlength="255" required>
+
+        <label for="new-category">Category</label>
+        <input id="new-category" name="category"
+               type="text" maxlength="80" required>
+
+        <label for="new-status">Status</label>
+        <select id="new-status" name="status" required>
+          <option>Planned</option>
+          <option>In Progress</option>
+          <option>Completed</option>
+        </select>
+
+        <div class="project-form-actions">
+          <button class="button" type="submit">Add Project</button>
+          <button class="button secondary-button" id="cancel-edit"
+                  type="button" hidden>Cancel edit</button>
         </div>
+      </form>
+    </div>
 
-        <!-- Add Project Form -->
-        <div class="project-form-section">
-          <h3 id="project-form-title">Add a Project</h3>
+    <!-- AI Assistant -->
+    <section id="ai-assistant" class="ai-assistant"
+             aria-labelledby="ai-title">
+      <p class="section-eyebrow">A LITTLE HELP FROM AI</p>
+      <h3 id="ai-title">AI Project Assistant</h3>
 
-          <form class="project-create" id="project-form">
-            <label for="new-title">Project title</label>
-            <input id="new-title" name="title"
-                   type="text" maxlength="120" required>
+      <p>
+        Have a project idea? Describe it below, and AI will help
+        organize your idea into project details and suggest technologies.
+        You can review and edit everything before saving.
+      </p>
 
-            <label for="new-description">Description</label>
-            <textarea id="new-description" name="description"
-                      maxlength="255" required></textarea>
+      <form class="ai-form" id="ai-form">
+        <label for="ai-idea">Describe your project idea</label>
+        <textarea id="ai-idea" name="idea"
+                  maxlength="1000" required></textarea>
 
-            <label for="new-technologies">Technologies</label>
-            <input id="new-technologies" name="technologies"
-                   type="text" maxlength="255" required>
+        <button class="button" type="submit" id="ai-generate">
+          Generate project details
+        </button>
+      </form>
 
-            <label for="new-category">Category</label>
-            <input id="new-category" name="category"
-                   type="text" maxlength="80" required>
+      <p class="ai-status" id="ai-status" aria-live="polite"></p>
+    </section>
+  </div>
 
-            <label for="new-github-url">GitHub URL</label>
-            <input
-              id="new-github-url"
-              name="github_url"
-              type="url"
-              maxlength="255"
-              placeholder="https://github.com/username/project"
-            >
+  <p class="project-status" aria-live="polite"></p>
 
-            <label for="new-status">Status</label>
-            <select id="new-status" name="status" required>
-              <option>Planned</option>
-              <option>In Progress</option>
-              <option>Completed</option>
-            </select>
+  <p class="filter-message" id="project-count" aria-live="polite">
+    Loading projects...
+  </p>
 
-            <div class="project-form-actions">
-              <button class="button" type="submit">Add Project</button>
-              <button class="button secondary-button" id="cancel-edit"
-                      type="button" hidden>Cancel edit</button>
-            </div>
-          </form>
-        </div>
+  <!-- BOTTOM ROW: Three project categories -->
+  <div class="project-groups">
 
-        <p class="project-status" aria-live="polite"></p>
+    <section class="project-group" aria-labelledby="completed-title">
+      <h3 id="completed-title">Completed Projects</h3>
+      <div class="project-cards" id="completed-projects"></div>
+    </section>
 
-        <p class="filter-message" id="project-count" aria-live="polite">
-          Loading projects...
-        </p>
+    <section class="project-group" aria-labelledby="planned-title">
+      <h3 id="planned-title">Planned Projects</h3>
+      <div class="project-cards" id="planned-projects"></div>
+    </section>
 
-        <!-- Project cards are loaded from the database -->
-        <div class="project-cards"></div>
-      </section>
+    <section class="project-group" aria-labelledby="ai-projects-title">
+      <h3 id="ai-projects-title">AI Generated Projects</h3>
+      <div class="project-cards" id="ai-projects"></div>
+    </section>
 
-      <!-- AI Assistant -->
-      <section id="ai-assistant" class="ai-assistant"
-               aria-labelledby="ai-title">
-        <p class="section-eyebrow">A LITTLE HELP FROM AI</p>
-        <h2 id="ai-title">AI Project Assistant</h2>
-
-        <p>
-          Have a project idea? The AI Project Assistant will help turn
-          your ideas into organized project descriptions and suggest
-          technologies to get started.
-        </p>
-
-        <form class="ai-form" id="ai-form">
-          <label for="ai-idea">Describe your project idea</label>
-          <textarea id="ai-idea" name="idea" maxlength="1000" required></textarea>
-          <button class="button" type="submit" id="ai-generate">
-            Generate project details
-          </button>
-        </form>
-        <p class="ai-status" id="ai-status" aria-live="polite"></p>
-      </section>
-    </main>
+  </div>
+</section>
+</main>
 
     <!-- Footer -->
     <footer class="site-footer">

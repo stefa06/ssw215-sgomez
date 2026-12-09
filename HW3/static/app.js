@@ -10,10 +10,17 @@ const newTitleInput = document.getElementById("new-title");
 const newDescriptionInput = document.getElementById("new-description");
 const newTechnologiesInput = document.getElementById("new-technologies");
 const newCategoryInput = document.getElementById("new-category");
-const newGithubUrlInput = document.getElementById("new-github-url");
 const newStatusInput = document.getElementById("new-status");
 const cancelEditButton = document.getElementById("cancel-edit");
-const projectCards = projectsSection?.querySelector(".project-cards");
+const completedProjects = document.getElementById("completed-projects");
+const plannedProjects = document.getElementById("planned-projects");
+const aiProjects = document.getElementById("ai-projects");
+
+const projectContainers = [
+  completedProjects,
+  plannedProjects,
+  aiProjects,
+];
 const projectStatus = document.querySelector(".project-status");
 const createButton = createForm?.querySelector('button[type="submit"]');
 const savedCount = document.querySelector(".saved-count");
@@ -22,6 +29,8 @@ const aiIdeaInput = document.getElementById("ai-idea");
 const aiGenerateButton = document.getElementById("ai-generate");
 const aiStatus = document.getElementById("ai-status");
 let editingProjectId = null;
+let isAiGenerated = false;
+let editingProjectSource = "manual";
 
 if (
   !(projectsSection instanceof HTMLElement) ||
@@ -36,10 +45,9 @@ if (
   !(newDescriptionInput instanceof HTMLTextAreaElement) ||
   !(newTechnologiesInput instanceof HTMLInputElement) ||
   !(newCategoryInput instanceof HTMLInputElement) ||
-  !(newGithubUrlInput instanceof HTMLInputElement) ||
   !(newStatusInput instanceof HTMLSelectElement) ||
   !(cancelEditButton instanceof HTMLButtonElement) ||
-  !(projectCards instanceof HTMLElement) ||
+  projectContainers.some((container) => !(container instanceof HTMLElement)) ||
   !(projectStatus instanceof HTMLElement) ||
   !(createButton instanceof HTMLButtonElement) ||
   !(savedCount instanceof HTMLElement) ||
@@ -78,9 +86,11 @@ async function readResponse(response) {
   }
   return data;
 }
+ function applyFilter() {
+  const cards = projectContainers.flatMap((container) =>
+    Array.from(container.querySelectorAll(".card")),
+  );
 
-function applyFilter() {
-  const cards = Array.from(projectCards.querySelectorAll(".card"));
   const query = filterInput.value.trim().toLocaleLowerCase();
   const category = categoryFilter.value;
   const status = statusFilter.value;
@@ -91,7 +101,9 @@ function applyFilter() {
     const matchesCategory = !category || card.dataset.category === category;
     const matchesStatus = !status || card.dataset.status === status;
     const matches = matchesText && matchesCategory && matchesStatus;
+
     card.classList.toggle("hidden", !matches);
+
     if (matches) {
       visibleCount += 1;
     }
@@ -99,6 +111,7 @@ function applyFilter() {
 
   const hasFilter = query !== "" || category !== "" || status !== "";
   clearSearch.disabled = !hasFilter;
+
   projectCount.textContent =
     visibleCount === 0
       ? "No projects found—try another search or filter."
@@ -108,28 +121,39 @@ function applyFilter() {
 }
 
 function updateSavedCount() {
-  const count = projectCards.querySelectorAll(
-    '.favorite-button[aria-pressed="true"]',
-  ).length;
+  const count = projectContainers.reduce(
+    (total, container) =>
+      total +
+      container.querySelectorAll(
+        '.favorite-button[aria-pressed="true"]',
+      ).length,
+    0,
+  );
+
   savedCount.textContent =
     count === 0
       ? "No projects saved."
       : `${count} ${count === 1 ? "project" : "projects"} saved.`;
 }
-
 function updateCategoryOptions() {
   const currentCategory = categoryFilter.value;
+
+  const cards = projectContainers.flatMap((container) =>
+    Array.from(container.querySelectorAll(".card")),
+  );
+
   const categories = Array.from(
     new Set(
-      Array.from(projectCards.querySelectorAll(".card"))
-        .map((card) => card.dataset.category)
-        .filter(Boolean),
+      cards.map((card) => card.dataset.category).filter(Boolean),
     ),
   ).sort((left, right) => left.localeCompare(right));
+
   categoryFilter.replaceChildren(new Option("All categories", ""));
+
   for (const category of categories) {
     categoryFilter.add(new Option(category, category));
   }
+
   categoryFilter.value = categories.includes(currentCategory)
     ? currentCategory
     : "";
@@ -150,6 +174,7 @@ function createProjectCard(project) {
   card.dataset.projectId = String(project.id);
   card.dataset.category = project.category;
   card.dataset.status = project.status;
+  card.dataset.source = project.source || "manual";
 
   const title = document.createElement("h3");
   title.className = "card__title";
@@ -246,17 +271,32 @@ function projectIsValid(project) {
     typeof project.category === "string" &&
     typeof project.github_url === "string" &&
     typeof project.status === "string" &&
+    (project.source === "ai" || project.source === "manual") &&
     (project.author_name === null || typeof project.author_name === "string")
   );
 }
 
 function renderProjects(projects) {
-  projectCards.replaceChildren(...projects.map(createProjectCard));
+  for (const container of projectContainers) {
+    container.replaceChildren();
+  }
+
+  for (const project of projects) {
+    const card = createProjectCard(project);
+
+    if (project.source === "ai") {
+      aiProjects.append(card);
+    } else if (project.status === "Completed") {
+      completedProjects.append(card);
+    } else {
+      plannedProjects.append(card);
+    }
+  }
+
   updateCategoryOptions();
   applyFilter();
   updateSavedCount();
 }
-
 async function loadProjects() {
   projectCount.textContent = "Loading projects...";
   showStatus("");
@@ -276,6 +316,9 @@ async function loadProjects() {
 
 function resetProjectForm() {
   editingProjectId = null;
+  isAiGenerated = false;
+  editingProjectSource = "manual";
+
   createForm.reset();
   formTitle.textContent = "Add a Project";
   createButton.textContent = "Add Project";
@@ -284,19 +327,22 @@ function resetProjectForm() {
 
 function startEditing(card) {
   editingProjectId = Number(card.dataset.projectId);
+  editingProjectSource = card.dataset.source || "manual";
+  isAiGenerated = false;
+
   newTitleInput.value = card.querySelector(".card__title").textContent;
-  newDescriptionInput.value = card.querySelector(
-    ".project-detail strong",
-  ).nextSibling.textContent.trim();
+
   const details = Array.from(card.querySelectorAll(".project-detail"));
+
+  newDescriptionInput.value = details[0].lastChild.textContent.trim();
   newTechnologiesInput.value = details[1].lastChild.textContent.trim();
   newCategoryInput.value = card.dataset.category;
-  const githubLink = card.querySelector(".project-detail a");
-  newGithubUrlInput.value = githubLink ? githubLink.href : "";
   newStatusInput.value = card.dataset.status;
+
   formTitle.textContent = "Edit Project";
   createButton.textContent = "Save Changes";
   cancelEditButton.hidden = false;
+
   newTitleInput.focus();
   createForm.scrollIntoView({ behavior: "smooth", block: "center" });
 }
@@ -316,15 +362,22 @@ createForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   createButton.disabled = true;
   showStatus("");
+
+  const projectId = editingProjectId;
+
   const projectData = {
     title: newTitleInput.value.trim(),
     description: newDescriptionInput.value.trim(),
     technologies: newTechnologiesInput.value.trim(),
     category: newCategoryInput.value.trim(),
-    github_url: newGithubUrlInput.value.trim(),
     status: newStatusInput.value,
+    source:
+      projectId !== null
+        ? editingProjectSource
+        : isAiGenerated
+          ? "ai"
+          : "manual",
   };
-  const projectId = editingProjectId;
 
   try {
     const response = await fetch(
@@ -335,48 +388,21 @@ createForm.addEventListener("submit", async (event) => {
         body: JSON.stringify(projectData),
       },
     );
+
     const project = await readResponse(response);
+
     if (!projectIsValid(project)) {
       throw new Error("The server returned an invalid project.");
     }
 
     if (projectId === null) {
-      projectCards.append(createProjectCard(project));
       showStatus("Project added successfully.");
     } else {
-      const oldCard = projectCards.querySelector(
-        `.card[data-project-id="${projectId}"]`,
-      );
-      const replacement = createProjectCard(project);
-      if (oldCard) {
-        const wasSaved =
-          oldCard.querySelector(".favorite-button").getAttribute("aria-pressed") ===
-          "true";
-        const wasExpanded =
-          oldCard.querySelector(".details-button").getAttribute("aria-expanded") ===
-          "true";
-        if (wasSaved) {
-          const button = replacement.querySelector(".favorite-button");
-          button.setAttribute("aria-pressed", "true");
-          button.setAttribute("aria-label", `Unsave ${project.title}`);
-          button.textContent = "♥ Saved";
-          replacement.classList.add("card--saved");
-        }
-        projectCards.replaceChild(replacement, oldCard);
-        if (wasExpanded) {
-          replacement.querySelector(".project-details").hidden = false;
-          const button = replacement.querySelector(".details-button");
-          button.setAttribute("aria-expanded", "true");
-          button.textContent = "Hide details";
-        }
-      }
       showStatus("Project updated successfully.");
     }
 
     resetProjectForm();
-    updateCategoryOptions();
-    applyFilter();
-    updateSavedCount();
+    await loadProjects();
   } catch (error) {
     showStatus(error.message, true);
   } finally {
@@ -476,11 +502,12 @@ aiForm.addEventListener("submit", async (event) => {
     }
 
     resetProjectForm();
+    isAiGenerated = true;
+
     newTitleInput.value = generated.title;
     newDescriptionInput.value = generated.description;
     newCategoryInput.value = generated.category;
     newTechnologiesInput.value = generated.technologies;
-    newGithubUrlInput.value = "";
     newStatusInput.value = "Planned";
     showAiStatus("Generated details are ready to review. Submit the project form to save.");
     formTitle.textContent = "Review Generated Project";

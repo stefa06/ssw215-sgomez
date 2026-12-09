@@ -340,6 +340,21 @@ h1 {
   opacity: 0.6;
 }
 
+.project-workspace {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 2rem;
+  margin: 2rem 0;
+}
+
+.project-workspace > .project-form-section,
+.project-workspace > .ai-assistant {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
 .project-form-section {
   max-width: 48rem;
   margin: 2rem 0;
@@ -437,6 +452,21 @@ h1 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.5rem;
+}
+
+.project-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.project-group {
+  min-width: 0;
+}
+
+.project-group .project-cards {
+  grid-template-columns: 1fr;
 }
 
 .card {
@@ -707,6 +737,11 @@ h1 {
   }
 
   .project-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .project-workspace,
+  .project-groups {
     grid-template-columns: 1fr;
   }
 
